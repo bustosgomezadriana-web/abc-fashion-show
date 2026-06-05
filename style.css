@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mission 1 - Casual & Streetwear</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <audio id="bgMusic" src="audio/runway-theme.mp3" loop preload="auto"></audio>
+  <audio id="finalMusic" src="audio/final-theme.mp3" loop preload="auto"></audio>
+  <audio id="questionAudio" preload="auto"></audio>
+  <audio id="correctSound" src="audio/applause.mp3" preload="auto"></audio>
+  <audio id="wrongSound" src="audio/error.mp3" preload="auto"></audio>
+
+  <section id="startScreen" class="screen active">
+    <div class="start-card">
+      <h1>ABC 9th Grade Awesome Fashion Show 2026</h1>
+      <h2>Mission 1: Casual & Streetwear</h2>
+
+      <div class="start-controls">
+        <input type="text" id="playerNameInput" placeholder="Write your name" />
+        <button id="startBtn">▶ Start Game</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen">
+    <div class="game-frame">
+
+      <div class="top-bar">
+        <div class="pill">Player: <span id="playerName">Student</span></div>
+        <div class="pill">Question <span id="questionNumber">1</span> / 8</div>
+        <div class="pill">Stars: <span id="totalStars">0</span> ⭐ | This question: <span id="questionStars">⭐⭐⭐</span></div>
+      </div>
+
+      <h1 class="mission-title">Mission 1: Casual & Streetwear</h1>
+
+      <div class="prompt-box">
+        <p id="sentenceText"></p>
+
+        <div class="audio-buttons">
+          <button id="playAudioBtn">🔊 Play Audio</button>
+          <button id="playAgainBtn">🔁 Play Again</button>
+        </div>
+      </div>
+
+      <div id="optionsContainer" class="options-grid"></div>
+
+      <div id="feedbackBox" class="feedback hidden"></div>
+
+      <button id="nextBtn" class="next-btn hidden">Next ➜</button>
+
+    </div>
+  </section>
+
+  <section id="scoreScreen" class="screen">
+    <div class="score-card">
+      <h1>Final Score</h1>
+      <h2 id="finalPlayerName"></h2>
+      <p id="finalStars"></p>
+      <p id="finalMessage"></p>
+      <button id="restartBtn">🔁 Play Again</button>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>

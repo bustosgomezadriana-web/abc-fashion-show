@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABC Fashion Show</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body{
+  background:#000;
+  color:white;
+  font-family:Arial,Helvetica,sans-serif;
+  overflow-x:hidden;
+}
+
+.screen{display:none;min-height:100vh;padding:8px;}
+.screen.active{display:block;}
+
+.start-card,.score-card{
+  max-width:1100px;
+  margin:35px auto;
+  padding:45px 35px;
+  text-align:center;
+  background:radial-gradient(circle at top,#1b1b1b,#050505);
+  border:3px solid #d4af37;
+  border-radius:32px;
+  box-shadow:0 0 35px rgba(255,216,77,.35);
+}
+
+.start-card h1{font-size:54px;line-height:1.05;margin-bottom:25px;}
+.start-card h2{font-size:38px;color:#ffd84d;margin-bottom:35px;}
+
+.start-controls{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+#playerNameInput{
+  width:580px;
+  max-width:100%;
+  padding:16px;
+  font-size:26px;
+  text-align:center;
+  border-radius:20px;
+  border:3px solid #d4af37;
+}
+
+button{
+  background:#101010;
+  color:#ffd84d;
+  border:2px solid #d4af37;
+  border-radius:22px;
+  padding:11px 24px;
+  font-size:19px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:disabled{opacity:.45;cursor:not-allowed;}
+
+#startBtn{
+  background:linear-gradient(135deg,#ffd84d,#d4af37);
+  color:#000;
+  border:3px solid #fff2a8;
+  box-shadow:0 0 18px rgba(255,216,77,.65);
+}
+
+.game-frame{
+  width:88vw;
+  max-width:1260px;
+  min-height:calc(100vh - 12px);
+  margin:0 auto;
+  padding:10px 14px;
+  border:3px solid rgba(212,175,55,.55);
+  border-radius:24px;
+  background:#000;
+}
+
+.top-bar{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+  flex-wrap:wrap;
+}
+
+.pill{
+  background:#090909;
+  border:1.5px solid #d4af37;
+  border-radius:22px;
+  padding:9px 16px;
+  font-size:18px;
+  font-weight:bold;
+}
+
+.mission-title{
+  text-align:center;
+  font-size:32px;
+  margin:6px 0 10px;
+}
+
+.prompt-box{
+  background:#111;
+  border-radius:18px;
+  padding:11px;
+  margin-bottom:10px;
+  text-align:center;
+}
+
+#sentenceText{font-size:22px;margin-bottom:10px;}
+
+.audio-buttons{
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+
+.options-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+
+.option-card{
+  background:#101010;
+  border:4px solid #2b2b2b;
+  border-radius:18px;
+  padding:5px;
+  text-align:center;
+}
+
+.option-card img{
+  width:100%;
+  height:220px;
+  object-fit:contain;
+  background:white;
+  border-radius:12px;
+}
+
+.option-label{
+  display:block;
+  padding:7px 2px 3px;
+  font-size:21px;
+  font-weight:bold;
+  color:#ffd84d;
+}
+
+.option-card.correct{
+  border-color:#28e328;
+  box-shadow:0 0 15px rgba(40,227,40,.8);
+}
+
+.option-card.correct .option-label{color:#47ff47;}
+
+.option-card.wrong{
+  border-color:#ff3333;
+  box-shadow:0 0 15px rgba(255,51,51,.8);
+}
+
+.feedback{
+  margin:8px auto 0;
+  padding:10px;
+  border-radius:15px;
+  text-align:center;
+  font-size:20px;
+  font-weight:bold;
+}
+
+.correct-feedback{background:#043104;border:2px solid #28e328;}
+.wrong-feedback{background:#3a0505;border:2px solid #ff3333;}
+
+.hidden{display:none!important;}
+
+.next-btn{
+  display:block;
+  margin:8px auto 0;
+}
+
+.score-card{max-width:760px;}
+
+.score-card h1{font-size:46px;margin-bottom:18px;}
+.score-card h2{color:#ffd84d;font-size:30px;margin-bottom:14px;}
+.score-card p{font-size:24px;margin-bottom:14px;}
+
+.final-buttons{
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-top:20px;
+}
+
+.fireworks{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:9999;
+}
+
+.spark{
+  position:absolute;
+  width:8px;
+  height:8px;
+  background:#ffd84d;
+  border-radius:50%;
+  animation:sparkMove 1s ease-out forwards;
+}
+
+@keyframes sparkMove{
+  to{transform:translate(var(--x),var(--y));opacity:0;}
+}
+
+@media(max-width:900px){
+  .options-grid{grid-template-columns:repeat(2,1fr);}
+  .option-card img{height:180px;}
+  .start-card h1{font-size:40px;}
+  .start-card h2{font-size:28px;}
+  .mission-title{font-size:26px;}
+  #sentenceText{font-size:19px;}
+}
+
+@media(max-width:600px){
+  .options-grid{grid-template-columns:1fr;}
+  .option-card img{height:220px;}
+}
+</style>
+</head>
+
+<body>
+
+<audio id="introMusic" src="audio/intro.mp3" preload="auto"></audio>
+<audio id="bgMusic" src="audio/runway-theme.mp3" loop preload="auto"></audio>
+<audio id="finalMusic" src="audio/final.mp3" loop preload="auto"></audio>
+<audio id="questionAudio" preload="auto"></audio>
+<audio id="correctSound" src="audio/correct.mp3" preload="auto"></audio>
+<audio id="wrongSound" src="audio/wrong.mp3" preload="auto"></audio>
+
+<section id="startScreen" class="screen active">
+  <div class="start-card">
+    <h1>ABC Fashion Show</h1>
+    <h2>Mission 1: Casual & Streetwear</h2>
+
+    <div class="start-controls">
+      <input type="text" id="playerNameInput" placeholder="Write your name">
+      <button id="startBtn">▶ Start Game</button>
+    </div>
+  </div>
+</section>
+
+<section id="gameScreen" class="screen">
+  <div class="game-frame">
+
+    <div class="top-bar">
+      <div class="pill">Player: <span id="playerName">Student</span></div>
+      <div class="pill">Question <span id="questionNumber">1</span> / 8</div>
+      <div class="pill">
+        Stars: <span id="totalStars">0</span> ⭐ |
+        This question: <span id="questionStars">⭐⭐⭐</span>
+      </div>
+    </div>
+
+    <h1 class="mission-title">Mission 1: Casual & Streetwear</h1>
+
+    <div class="prompt-box">
+      <p id="sentenceText"></p>
+
+      <div class="audio-buttons">
+        <button id="playAudioBtn">🔊 Play Audio</button>
+        <button id="playAgainBtn">🔁 Play Again</button>
+      </div>
+    </div>
+
+    <div id="optionsContainer" class="options-grid"></div>
+
+    <div id="feedbackBox" class="feedback hidden"></div>
+
+    <button id="nextBtn" class="next-btn hidden">Next ➜</button>
+
+  </div>
+</section>
+
+<section id="scoreScreen" class="screen">
+  <div class="score-card">
+    <h1>Final Score</h1>
+    <h2 id="finalPlayerName"></h2>
+    <p id="finalStars"></p>
+    <p id="finalMessage"></p>
+
+    <div class="final-buttons">
+      <button id="restartBtn">🔁 Play Again</button>
+      <button id="mainMenuBtn">🏠 Main Menu</button>
+      <button id="mission2Btn">➡ Go to Mission 2</button>
+    </div>
+  </div>
+</section>
+
+<script>
+const questions = [
+  {
+    sentence: "She is wearing a pink hoodie, blue jeans, white sneakers and sunglasses.",
+    audio: "audio/q1.mp3",
+    correct: 1,
+    options: [
+      {label:"Model A", image:"images/mission1/q1a.png"},
+      {label:"Model B", image:"images/mission1/q1b.png"},
+      {label:"Model C", image:"images/mission1/q1c.png"},
+      {label:"Model D", image:"images/mission1/q1d.png"}
+    ]
+  },
+  {
+    sentence: "He is wearing a black cap, a white T-shirt, gray pants and black sneakers.",
+    audio: "audio/q2.mp3",
+    correct: 2,
+    options: [
+      {label:"Model A", image:"images/mission1/q2a.png"},
+      {label:"Model B", image:"images/mission1/q2b.png"},
+      {label:"Model C", image:"images/mission1/q2c.png"},
+      {label:"Model D", image:"images/mission1/q2d.png"}
+    ]
+  },
+  {
+    sentence: "He is wearing a blue jacket, black pants and sunglasses.",
+    audio: "audio/q3.mp3",
+    correct: 3,
+    options: [
+      {label:"Model A", image:"images/mission1/q3a.png"},
+      {label:"Model B", image:"images/mission1/q3b.png"},
+      {label:"Model C", image:"images/mission1/q3c.png"},
+      {label:"Model D", image:"images/mission1/q3d.png"}
+    ]
+  },
+  {
+    sentence: "She is wearing a green oversized sweater, ripped jeans and a silver necklace.",
+    audio: "audio/q4.mp3",
+    correct: 2,
+    options: [
+      {label:"Model A", image:"images/mission1/q4a.png"},
+      {label:"Model B", image:"images/mission1/q4b.png"},
+      {label:"Model C", image:"images/mission1/q4c.png"},
+      {label:"Model D", image:"images/mission1/q4d.png"}
+    ]
+  },
+  {
+    sentence: "She is wearing a black leather jacket over a white crop top, ripped black jeans and combat boots.",
+    audio: "audio/q5.mp3",
+    correct: 3,
+    options: [
+      {label:"Model A", image:"images/mission1/q5a.png"},
+      {label:"Model B", image:"images/mission1/q5b.png"},
+      {label:"Model C", image:"images/mission1/q5c.png"},
+      {label:"Model D", image:"images/mission1/q5d.png"}
+    ]
+  },
+  {
+    sentence: "He is wearing a red varsity jacket over a black hoodie, gray joggers and white high-top sneakers.",
+    audio: "audio/q6.mp3",
+    correct: 0,
+    options: [
+      {label:"Model A", image:"images/mission1/q6a.png"},
+      {label:"Model B", image:"images/mission1/q6b.png"},
+      {label:"Model C", image:"images/mission1/q6c.png"},
+      {label:"Model D", image:"images/mission1/q6d.png"}
+    ]
+  },
+  {
+    sentence: "She is wearing a long beige coat over a black turtleneck, black pants and ankle boots.",
+    audio: "audio/q7.mp3",
+    correct: 1,
+    options: [
+      {label:"Model A", image:"images/mission1/q7a.png"},
+      {label:"Model B", image:"images/mission1/q7b.png"},
+      {label:"Model C", image:"images/mission1/q7c.png"},
+      {label:"Model D", image:"images/mission1/q7d.png"}
+    ]
+  },
+  {
+    sentence: "He is wearing a white oversized hoodie under a black puffer jacket, ripped skinny jeans and red sneakers.",
+    audio: "audio/q8.mp3",
+    correct: 3,
+    options: [
+      {label:"Model A", image:"images/mission1/q8a.png"},
+      {label:"Model B", image:"images/mission1/q8b.png"},
+      {label:"Model C", image:"images/mission1/q8c.png"},
+      {label:"Model D", image:"images/mission1/q8d.png"}
+    ]
+  }
+];
+
+const startScreen = document.getElementById("startScreen");
+const gameScreen = document.getElementById("gameScreen");
+const scoreScreen = document.getElementById("scoreScreen");
+
+const startBtn = document.getElementById("startBtn");
+const nextBtn = document.getElementById("nextBtn");
+const restartBtn = document.getElementById("restartBtn");
+const mainMenuBtn = document.getElementById("mainMenuBtn");
+const mission2Btn = document.getElementById("mission2Btn");
+
+const playerNameInput = document.getElementById("playerNameInput");
+const playerNameSpan = document.getElementById("playerName");
+
+const questionNumber = document.getElementById("questionNumber");
+const totalStarsSpan = document.getElementById("totalStars");
+const questionStarsSpan = document.getElementById("questionStars");
+
+const sentenceText = document.getElementById("sentenceText");
+const optionsContainer = document.getElementById("optionsContainer");
+const feedbackBox = document.getElementById("feedbackBox");
+
+const introMusic = document.getElementById("introMusic");
+const bgMusic = document.getElementById("bgMusic");
+const finalMusic = document.getElementById("finalMusic");
+const questionAudio = document.getElementById("questionAudio");
+const correctSound = document.getElementById("correctSound");
+const wrongSound = document.getElementById("wrongSound");
+
+const playAudioBtn = document.getElementById("playAudioBtn");
+const playAgainBtn = document.getElementById("playAgainBtn");
+
+const finalPlayerName = document.getElementById("finalPlayerName");
+const finalStars = document.getElementById("finalStars");
+const finalMessage = document.getElementById("finalMessage");
+
+let currentQuestion = 0;
+let totalStars = 0;
+let attempts = 0;
+let answered = false;
+let locked = false;
+let playerName = "Student";
+
+startBtn.onclick = startGame;
+nextBtn.onclick = nextQuestion;
+restartBtn.onclick = restartGame;
+
+mainMenuBtn.onclick = function(){
+  window.location.href = "menu.html";
+};
+
+mission2Btn.onclick = function(){
+  window.location.href = "mission2/index.html";
+};
+
+playAudioBtn.onclick = playQuestionAudio;
+playAgainBtn.onclick = playQuestionAudio;
+
+function safePlay(audioElement){
+  audioElement.play().catch(function(){
+    console.log("Audio blocked or file not found:", audioElement.src);
+  });
+}
+
+function stopAllMusic(){
+  introMusic.pause();
+  introMusic.currentTime = 0;
+
+  bgMusic.pause();
+  bgMusic.currentTime = 0;
+
+  finalMusic.pause();
+  finalMusic.currentTime = 0;
+}
+
+function startGame(){
+  playerName = playerNameInput.value.trim() || "Student";
+  playerNameSpan.textContent = playerName;
+  localStorage.setItem("fashionPlayerName", playerName);
+
+  currentQuestion = 0;
+  totalStars = 0;
+
+  startScreen.classList.remove("active");
+  scoreScreen.classList.remove("active");
+  gameScreen.classList.add("active");
+
+  stopAllMusic();
+
+  introMusic.volume = 0.45;
+  introMusic.currentTime = 0;
+  safePlay(introMusic);
+
+  setTimeout(function(){
+    bgMusic.volume = 0.18;
+    bgMusic.currentTime = 0;
+    safePlay(bgMusic);
+  }, 2000);
+
+  loadQuestion();
+}
+
+function loadQuestion(){
+  const q = questions[currentQuestion];
+
+  attempts = 0;
+  answered = false;
+  locked = false;
+
+  questionNumber.textContent = currentQuestion + 1;
+  totalStarsSpan.textContent = totalStars;
+  questionStarsSpan.textContent = "⭐⭐⭐";
+  sentenceText.textContent = q.sentence;
+
+  questionAudio.src = q.audio;
+  questionAudio.load();
+
+  feedbackBox.className = "feedback hidden";
+  feedbackBox.innerHTML = "";
+
+  nextBtn.classList.add("hidden");
+  optionsContainer.innerHTML = "";
+
+  q.options.forEach(function(option,index){
+    const card = document.createElement("button");
+    card.className = "option-card";
+    card.type = "button";
+
+    card.innerHTML =
+      '<img src="' + option.image + '" alt="' + option.label + '">' +
+      '<span class="option-label">' + option.label + '</span>';
+
+    card.onclick = function(){
+      checkAnswer(index, card);
+    };
+
+    optionsContainer.appendChild(card);
+  });
+}
+
+function playQuestionAudio(){
+  questionAudio.pause();
+  questionAudio.currentTime = 0;
+  questionAudio.volume = 1;
+  safePlay(questionAudio);
+}
+
+function checkAnswer(selectedIndex, selectedCard){
+  if(answered || locked) return;
+
+  attempts++;
+
+  const q = questions[currentQuestion];
+
+  if(selectedIndex === q.correct){
+    answered = true;
+
+    const earned = getStars(attempts);
+    totalStars += earned;
+
+    totalStarsSpan.textContent = totalStars;
+    questionStarsSpan.textContent = "⭐".repeat(earned);
+
+    selectedCard.classList.add("correct");
+
+    questionAudio.pause();
+    questionAudio.currentTime = 0;
+
+    correctSound.pause();
+    correctSound.currentTime = 0;
+    correctSound.volume = 1;
+    safePlay(correctSound);
+
+    feedbackBox.className = "feedback correct-feedback";
+    feedbackBox.innerHTML = "✅ Correct! You earned " + earned + " star(s)!";
+
+    showFireworks();
+
+    nextBtn.classList.remove("hidden");
+
+  } else {
+    locked = true;
+
+    selectedCard.classList.add("wrong");
+    selectedCard.disabled = true;
+
+    wrongSound.pause();
+    wrongSound.currentTime = 0;
+    wrongSound.volume = 1;
+    safePlay(wrongSound);
+
+    const remaining = Math.max(3 - attempts, 1);
+    questionStarsSpan.textContent = "⭐".repeat(remaining);
+
+    feedbackBox.className = "feedback wrong-feedback";
+    feedbackBox.innerHTML = "❌ Try again! Wait 5 seconds.";
+
+    disableAllOptions(true);
+
+    setTimeout(function(){
+      selectedCard.classList.remove("wrong");
+      feedbackBox.className = "feedback hidden";
+      feedbackBox.innerHTML = "";
+      locked = false;
+      disableAllOptions(false);
+      selectedCard.disabled = true;
+    }, 5000);
+  }
+}
+
+function disableAllOptions(value){
+  const cards = document.querySelectorAll(".option-card");
+  cards.forEach(function(card){
+    if(!card.classList.contains("correct")){
+      card.disabled = value;
+    }
+  });
+}
+
+function getStars(attempts){
+  if(attempts === 1) return 3;
+  if(attempts === 2) return 2;
+  return 1;
+}
+
+function nextQuestion(){
+  currentQuestion++;
+
+  if(currentQuestion < questions.length){
+    loadQuestion();
+  } else {
+    showFinalScore();
+  }
+}
+
+function showFinalScore(){
+  gameScreen.classList.remove("active");
+  scoreScreen.classList.add("active");
+
+  questionAudio.pause();
+  questionAudio.currentTime = 0;
+
+  stopAllMusic();
+
+  finalMusic.volume = 0.40;
+  finalMusic.currentTime = 0;
+  safePlay(finalMusic);
+
+  localStorage.setItem("fashionPlayerName", playerName);
+  localStorage.setItem("fashionMission1Stars", totalStars);
+  localStorage.setItem("fashionMission1Max", 24);
+  localStorage.setItem("fashionMission1Complete", "yes");
+
+  localStorage.setItem("mission1Stars", totalStars);
+  localStorage.setItem("mission1Total", 24);
+  localStorage.setItem("mission1Score", totalStars);
+
+  finalPlayerName.textContent = "Player: " + playerName;
+  finalStars.textContent = "You got " + totalStars + " stars out of 24 ⭐";
+
+  if(totalStars >= 21){
+    finalMessage.textContent = "Amazing! You are a fashion superstar!";
+  } else if(totalStars >= 15){
+    finalMessage.textContent = "Great job!";
+  } else {
+    finalMessage.textContent = "Good effort! Try again!";
+  }
+
+  showFireworks();
+}
+
+function restartGame(){
+  location.reload();
+}
+
+function showFireworks(){
+  const fireworks = document.createElement("div");
+  fireworks.className = "fireworks";
+  document.body.appendChild(fireworks);
+
+  for(let i = 0; i < 45; i++){
+    const spark = document.createElement("span");
+    spark.className = "spark";
+
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+
+    spark.style.left = centerX + "px";
+    spark.style.top = centerY + "px";
+
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 80 + Math.random() * 180;
+
+    spark.style.setProperty("--x", Math.cos(angle) * distance + "px");
+    spark.style.setProperty("--y", Math.sin(angle) * distance + "px");
+
+    fireworks.appendChild(spark);
+  }
+
+  setTimeout(function(){
+    fireworks.remove();
+  }, 1000);
+}
+</script>
+
+</body>
+</html>
